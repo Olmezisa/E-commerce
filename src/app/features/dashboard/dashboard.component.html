@@ -1,0 +1,117 @@
+<div class="page-container" *ngIf="summary$ | async as summary">
+  <div class="page-header">
+    <h2>Student Dashboard</h2>
+    <p>Welcome back! Here's a quick look at your progress.</p>
+  </div>
+
+  <!-- 1. Top Summary Cards -->
+  <div class="summary-grid mb-8">
+    <app-stat-card 
+      title="Weekly Study" 
+      [value]="summary.weeklyStudyHours + 'h'" 
+      subtitle="Keep it up!" 
+      colorCls="primary">
+    </app-stat-card>
+
+    <app-stat-card 
+      title="Study Streak" 
+      [value]="summary.studyStreakDays" 
+      subtitle="Days in a row" 
+      colorCls="success">
+    </app-stat-card>
+
+    <app-stat-card 
+      title="Total Points" 
+      [value]="summary.totalPoints" 
+      subtitle="Gamification Score" 
+      colorCls="default">
+    </app-stat-card>
+
+    <app-stat-card 
+      title="Global Rank" 
+      [value]="'#' + summary.leaderboardRank" 
+      subtitle="Compete with friends" 
+      colorCls="default">
+    </app-stat-card>
+  </div>
+
+  <!-- 2. Main Dashboard Content Grid -->
+  <div class="dashboard-grid mb-8">
+    
+    <!-- Left Column: Primary Analytics & Activity -->
+    <div class="main-column">
+      
+      <!-- Weekly Study Chart Placeholder -->
+      <app-card title="Weekly Study Curve" className="mb-6">
+        <div class="chart-placeholder" *ngIf="chartData$ | async as chart">
+          <!-- Simplified CSS representation of a bar chart -->
+          <div class="bar-chart">
+            <div *ngFor="let value of chart.datasets[0].data; let i = index" class="bar-col">
+              <div class="bar" [style.height]="(value / 6) * 100 + '%'"></div>
+              <span class="label">{{ chart.labels[i] }}</span>
+            </div>
+          </div>
+        </div>
+      </app-card>
+
+      <!-- Recent Study Sessions -->
+      <app-card title="Recent Sessions">
+        <ul class="activity-list">
+          <li *ngFor="let session of recentSessions$ | async">
+            <app-badge variant="primary">{{ session.subject }}</app-badge>
+            <div class="activity-info">
+              <p class="activity-title">{{ session.topic }}</p>
+              <p class="activity-meta">{{ session.duration }} mins • {{ session.date | date:'shortDate' }}</p>
+            </div>
+          </li>
+        </ul>
+      </app-card>
+
+    </div>
+
+    <!-- Right Column: Secondary Widgets & Reminders -->
+    <div class="side-column">
+      
+      <!-- Reminders Widget -->
+      <app-card title="Reminders" className="mb-6">
+        <div class="reminder-list">
+          <div class="reminder-item" *ngFor="let reminder of reminders$ | async">
+            <div class="checkbox-box"></div>
+            <div class="reminder-content">
+              <p class="reminder-text">{{ reminder.message }}</p>
+              <span class="reminder-due" [class.danger]="reminder.dueDate === 'Today'">Due: {{ reminder.dueDate }}</span>
+            </div>
+          </div>
+        </div>
+      </app-card>
+
+      <!-- Weak Topics Preview -->
+      <app-card title="Weak Topics Tracker" className="mb-6">
+        <ul class="activity-list">
+          <li *ngFor="let weak of weakTopics$ | async">
+            <app-badge [variant]="weak.severity === 'high' ? 'danger' : 'warning'">
+              {{ weak.subject }}
+            </app-badge>
+            <div class="activity-info">
+              <p class="activity-title">{{ weak.topic }}</p>
+              <p class="activity-meta">{{ weak.mistakeCount }} mistakes</p>
+            </div>
+          </li>
+        </ul>
+      </app-card>
+
+      <!-- Leaderboard Preview -->
+      <app-card title="Leaderboard Top 3">
+        <ul class="leaderboard-list">
+          <li *ngFor="let user of leaderboard$ | async" [class.highlight]="user.isCurrentUser">
+            <div class="rank">#{{ user.rank }}</div>
+            <div class="name">{{ user.name }}</div>
+            <div class="points">{{ user.points }} pts</div>
+          </li>
+        </ul>
+      </app-card>
+
+    </div>
+  </div>
+
+</div>
